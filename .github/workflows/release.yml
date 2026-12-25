@@ -74,10 +74,11 @@ jobs:
           if-no-files-found: error
 
   # One app for Apple silicon and Intel. Signed ad hoc, or with a Developer ID and notarized
-  # when the APPLE_* secrets are set.
+  # when the APPLE_* secrets are set. An Intel machine builds both, and unlike those with
+  # Apple silicon there usually is one.
   macos:
     needs: check
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       VERSION: ${{ needs.check.outputs.version }}
