@@ -137,6 +137,10 @@ pub enum Command {
     },
     /// Add the document to the history as it is now.
     Remember,
+    /// Add this document to the history and close it, unless another one is open by now.
+    Clear {
+        id: u64,
+    },
     Close {
         target: Target,
     },

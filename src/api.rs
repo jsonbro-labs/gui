@@ -152,6 +152,7 @@ impl App {
                 return Ok(Some(json!({ "id": id })));
             }
             Command::Remember => self.workspace().remember_document(),
+            Command::Clear { id } => self.workspace().clear(id)?,
             Command::Close { target } => self.workspace().close(target)?,
             Command::Lines { lines } => {
                 let mut workspace = self.workspace();
@@ -596,6 +597,19 @@ mod tests {
         assert!(!app.unsaved());
         let merged: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
         assert_eq!(merged, json!({ "a": 1, "b": 3, "c": 4 }));
+    }
+
+    #[test]
+    fn clearing_leaves_a_newer_document_open() {
+        let app = app(None, None);
+        let id = |reply: Value| reply["state"]["document"]["id"].clone();
+        let first = id(text(&app, "document", "[1]"));
+        let second = id(text(&app, "document", "[2]"));
+        let clear =
+            |document: &Value| id(done(&app, json!({ "command": "clear", "id": document })));
+        assert_eq!(clear(&first), second);
+        assert_eq!(clear(&second), Value::Null);
+        assert_eq!(app.workspace().history.lists.documents.len(), 2);
     }
 
     #[test]

@@ -305,6 +305,15 @@ impl Workspace {
         }
     }
 
+    /// Keep this document and close it. Another one may have been opened since it was asked for.
+    pub fn clear(&mut self, id: u64) -> Done {
+        if self.opened.as_ref().is_none_or(|opened| opened.id != id) {
+            return Ok(());
+        }
+        self.remember_document();
+        self.close(Target::Document)
+    }
+
     pub fn close(&mut self, target: Target) -> Done {
         if target == Target::Document {
             self.keep_typed();

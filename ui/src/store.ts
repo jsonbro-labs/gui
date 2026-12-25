@@ -268,8 +268,7 @@ export const editors = new Map<Target, { submit: () => void; focus: () => void }
 export async function clear() {
   const { state, boot } = get();
   if (state?.document) {
-    await send({ command: "remember" });
-    await send({ command: "close", target: "document" });
+    await send({ command: "clear", id: state.document.id });
     toast(boot && historyKept() ? "Cleared. The history still has it" : "Cleared");
   }
   set({ finding: false, term: "", dirty: false });

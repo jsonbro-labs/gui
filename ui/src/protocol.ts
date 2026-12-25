@@ -33,6 +33,7 @@ export type Command =
   | { command: "settings"; settings: unknown }
   | { command: "mode"; mode: Mode }
   | { command: "open"; paths: string[]; target: Target }
+  | { command: "clear"; id: number }
   | { command: "pick" | "paste" | "close" | "toDiff" | "source"; target: Target }
   | { command: "openText"; name: string; text: string; target: Target }
   | { command: "edit"; text: string; target: Target; remember: boolean }

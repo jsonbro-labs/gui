@@ -100,6 +100,23 @@ test("commands by name, and recent files", async ({ app, page }) => {
   await expect(palette).toBeHidden();
 });
 
+test("a file opened right after New stays open", async ({ app, page }) => {
+  // As on a slow computer, where the file can be there before the old document is gone.
+  await page.route("**/api", async (route) => {
+    if (route.request().postDataJSON().command === "clear") await page.waitForTimeout(500);
+    await route.continue();
+  });
+  await app.start([example("order.json")]);
+  const cleared = page.waitForResponse((response) => response.request().postDataJSON()?.command === "clear");
+  await page.keyboard.press("ControlOrMeta+n");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("order.json");
+  await page.keyboard.press("Enter");
+  await cleared;
+  await expect(app.toast("Cleared")).toBeVisible();
+  await expect(app.formatted.getByText('"id": "ord_8Fh2KpQ",')).toBeVisible();
+});
+
 test("the history is pinned, renamed, filtered and removed", async ({ app, page }) => {
   await app.start([app.file("one.json", "[1]")]);
   await app.restart([app.file("two.json", "[2]")]);
