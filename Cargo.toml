@@ -1,0 +1,56 @@
+[package]
+name = "jsonbro-gui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93"
+license = "MIT"
+repository = "https://github.com/jsonbro-labs/gui"
+description = "Format, picture and compare JSON in a window of its own, even when it is broken"
+publish = false
+default-run = "jsonbro-gui"
+
+# The desktop app: the server and its UI in a native window (Tauri 2).
+[[bin]]
+name = "jsonbro-gui"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+# The same server and UI in a browser, for working on the UI and for its tests. Behind a
+# feature, or Tauri's bundler would pack it too. Build it with
+# `--no-default-features --features web`, which leaves out Tauri.
+[[bin]]
+name = "jsonbro-web"
+path = "src/bin/jsonbro-web.rs"
+required-features = ["web"]
+
+[features]
+default = ["desktop"]
+desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-build", "dep:arboard"]
+web = []
+
+[dependencies]
+# The system clipboard, without its support for images.
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"], optional = true }
+axum = "0.8"
+getrandom = "0.3"
+jsonbro-core = { git = "https://github.com/jsonbro-labs/core", tag = "v0.1.0" }
+mime_guess = "2"
+rust-embed = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", optional = true , features = [] }
+tauri-plugin-dialog = { version = "2", optional = true }
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net", "signal", "time"] }
+unicode-width = "0.2"
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true , features = [] }
+
+# A document of many megabytes takes seconds to read without optimization.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+strip = true

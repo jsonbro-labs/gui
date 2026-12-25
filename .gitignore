@@ -1,0 +1,8 @@
+target/
+node_modules/
+# Built by `pnpm build`, and compiled into the program.
+ui/dist/
+*.tsbuildinfo
+# Made by tauri-build.
+gen/
+.DS_Store
