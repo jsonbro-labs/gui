@@ -23,6 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           targets: wasm32-unknown-unknown
+          components: clippy
       - run: cargo clippy --locked --lib --no-default-features --target wasm32-unknown-unknown -- -D warnings
       - run: pnpm build:page
       - run: pnpm exec playwright install --with-deps chromium
