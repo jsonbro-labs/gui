@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # What Tauri needs to be built on Linux.
+  LIBRARIES: libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y $LIBRARIES
+      # The oldest version in Cargo.toml. A fixed one also keeps new lints from breaking main.
+      - uses: dtolnay/rust-toolchain@1.93.1
+        with:
+          components: rustfmt, clippy
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked --all-targets --no-default-features --features web -- -D warnings
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS is left out while its runners are not to be had. Test there by hand.
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.93.1
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: cargo test --locked --no-default-features --features web
+      # The UI in a real browser, with the program behind it.
+      - if: runner.os == 'Linux'
+        run: |
+          cargo build --locked --no-default-features --features web
+          pnpm exec playwright install --with-deps chromium
+          pnpm test
