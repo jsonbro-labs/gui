@@ -18,18 +18,22 @@ tag=
 [ "${GITHUB_REF_TYPE:-}" != tag ] || tag=$GITHUB_REF_NAME
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 
-# Wait for the CI run of the push that brought this commit to a branch.
+# Wait until CI passed on this commit. Once is enough: it runs again for each branch the
+# commit is pushed to.
 ci_passed() {
-    local result
-    for _ in $(seq 80); do
-        result=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 \
+    local runs passed
+    for _ in $(seq 120); do
+        runs=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push \
             --json status,conclusion,url --jq '.[] | "\(.status) \(.conclusion) \(.url)"')
-        case $result in
-        "completed success "*) echo "CI passed: ${result##* }"; return ;;
-        completed*) fail "CI did not pass on this commit: ${result##* }" ;;
-        "") echo "no CI run for $GITHUB_SHA yet" ;;
-        *) echo "waiting for CI: ${result##* }" ;;
-        esac
+        passed=$(grep -m 1 '^completed success ' <<<"$runs" || true)
+        if [ -n "$passed" ]; then
+            echo "CI passed: ${passed##* }"
+            return
+        fi
+        if [ -n "$runs" ] && ! grep -qv '^completed' <<<"$runs"; then
+            fail "CI did not pass on this commit: $runs"
+        fi
+        echo "waiting for CI: ${runs:-no run for $GITHUB_SHA yet}"
         sleep 15
     done
     fail "no finished CI run for $GITHUB_SHA: tag a commit that was pushed to develop"

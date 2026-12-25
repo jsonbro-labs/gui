@@ -58,7 +58,7 @@ Nothing is published unless all of this passes, on every architecture:
 
 A version with a `-`, such as `0.2.0-rc.1`, becomes a pre-release. Neither `install.sh` nor `:latest` picks it up.
 
-After the **first** release, check that the image can be pulled without signing in. If not, open `jsonbro` in the organization's [packages](https://github.com/orgs/jsonbro-labs/packages) and set its visibility to public.
+GitHub creates a new image as private. Once, after the first release, its visibility has to be set to public in the [package settings](https://github.com/orgs/jsonbro-labs/packages/container/jsonbro/settings).
 
 ## Signing for macOS
 
