@@ -1,4 +1,6 @@
-/** Sends commands to the server. The key in the address says that this page may. */
+/** Sends commands to the server. The key in the address says that this page may.
+ *
+ * `pnpm build:page` puts `page/api.ts` in the place of this file (vite.config.ts). */
 import type { Command, Reply } from "./protocol";
 
 const key = new URLSearchParams(location.search).get("key") ?? "";

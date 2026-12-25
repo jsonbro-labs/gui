@@ -59,7 +59,7 @@ test("filters, strict and copying", async ({ app, page }) => {
   await app.start(both);
   await page.getByRole("switch", { name: "Strict" }).click();
   await expect(page.getByRole("button", { name: /^All/ })).toHaveText("All 10");
-  await expect.poll(() => app.settings().strict).toBe(true);
+  await expect.poll(async () => (await app.settings()).strict).toBe(true);
   await page.getByRole("switch", { name: "Strict" }).click();
   await expect(page.getByRole("button", { name: /^All/ })).toHaveText("All 11");
   await page.getByRole("button", { name: "Copy", exact: true }).click();

@@ -131,12 +131,18 @@ impl Workspace {
         }
     }
 
+    #[cfg(target_family = "wasm")]
+    pub fn count_from(&mut self, seq: u64) {
+        self.seq = seq;
+    }
+
     pub fn tell(&mut self, text: impl Into<String>) {
         self.notice = Some(text.into());
     }
     pub fn take_notice(&mut self) -> Option<String> {
         self.notice.take()
     }
+    #[cfg(not(target_family = "wasm"))]
     pub fn unsaved(&self) -> bool {
         self.diff.unsaved
     }

@@ -23,7 +23,7 @@ pub fn default_file() -> Option<PathBuf> {
 
 /// Read the settings. A file that is not there yet is `null`.
 pub fn load(file: &Path) -> io::Result<Value> {
-    let bytes = match std::fs::read(file) {
+    let bytes = match files::read(file) {
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Value::Null),
         read => read?,
     };
@@ -42,10 +42,7 @@ pub fn save(file: &Path, settings: &Value) -> io::Result<()> {
             "too large, or not an object",
         ));
     }
-    if let Some(folder) = file.parent() {
-        std::fs::create_dir_all(folder)?;
-    }
-    files::replace(file, &text)
+    files::keep(file, &text, false)
 }
 
 /// The settings the engine needs.

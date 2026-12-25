@@ -31,18 +31,21 @@ web = []
 [dependencies]
 # The system clipboard, without its support for images.
 arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"], optional = true }
-axum = "0.8"
-getrandom = "0.3"
 jsonbro-core = { git = "https://github.com/jsonbro-labs/core", tag = "v0.1.0" }
-mime_guess = "2"
-rust-embed = "8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", optional = true , features = [] }
 tauri-plugin-dialog = { version = "2", optional = true }
+unicode-width = "0.2"
+
+# The server and the files, which a web page does without (src/page.rs).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+axum = "0.8"
+getrandom = "0.3"
+mime_guess = "2"
+rust-embed = "8"
 tempfile = "3"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net", "signal", "time"] }
-unicode-width = "0.2"
 
 [build-dependencies]
 tauri-build = { version = "2", optional = true , features = [] }
@@ -54,3 +57,10 @@ opt-level = 2
 [profile.release]
 lto = "thin"
 strip = true
+
+# The engine as WebAssembly, for `pnpm build:page`. It is downloaded, so its size counts.
+[profile.page]
+inherits = "release"
+lto = true
+codegen-units = 1
+panic = "abort"

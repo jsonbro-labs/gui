@@ -1,13 +1,11 @@
 //! What was opened and compared before. The file is the one of JSONBro for the terminal, so
 //! both show the same, and its format must not change here alone.
 
-use crate::files;
+use crate::{clock, files};
 use serde::{Deserialize, Serialize};
-use std::fs;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 /// How much to keep.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -295,11 +293,7 @@ impl History {
         let Some(file) = &self.file else {
             return Ok(());
         };
-        if let Some(folder) = file.parent() {
-            create_private_folder(folder)?;
-        }
-        // A new file is readable by this user only, as `replace` makes it.
-        files::replace(file, &serde_json::to_string(&self.lists)?)
+        files::keep(file, &serde_json::to_string(&self.lists)?, true)
     }
 
     /// Read again what another window may have written.
@@ -312,29 +306,21 @@ impl History {
 }
 
 fn read(file: &Path) -> io::Result<Lists> {
-    match fs::read(file) {
+    match files::read(file) {
         Ok(bytes) => Ok(serde_json::from_slice(&bytes)?),
         Err(error) if error.kind() == ErrorKind::NotFound => Ok(Lists::default()),
         Err(error) => Err(error),
     }
 }
 
-fn create_private_folder(folder: &Path) -> io::Result<()> {
-    let mut builder = fs::DirBuilder::new();
-    builder.recursive(true);
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.create(folder)
-}
-
 pub fn now() -> u64 {
-    let since = SystemTime::now().duration_since(UNIX_EPOCH);
-    since.map_or(0, |since| since.as_secs())
+    clock::since_1970().as_secs()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     const MAX_ENTRIES: usize = 50;
     const MAX_ENTRY_SIZE: usize = 128 * 1024;

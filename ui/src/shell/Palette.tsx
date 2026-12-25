@@ -4,12 +4,13 @@ import { FileJson2, Search } from "lucide-react";
 import { ALL, run } from "../actions";
 import { useFocusTrap } from "../ds/Dialog";
 import { keyLabel } from "../keys";
-import { send, set } from "../store";
+import { send, set, useStore } from "../store";
 import { useHistory } from "./history";
 
 export function Palette() {
   const box = useFocusTrap<HTMLDivElement>();
   const { history } = useHistory();
+  const hint = useStore((s) => (s.boot?.page ? "Search commands" : "Search commands and recent files"));
   const [query, setQuery] = useState("");
   const [at, setAt] = useState(0);
   // What can be done is decided when it opens, by what was in use then.
@@ -50,8 +51,8 @@ export function Palette() {
             aria-expanded
             aria-controls="palette-list"
             aria-activedescendant={items[current] ? `palette-${current}` : undefined}
-            aria-label="Search commands and recent files"
-            placeholder="Search commands and recent files"
+            aria-label={hint}
+            placeholder={hint}
             spellCheck={false}
             value={query}
             onChange={(event) => {

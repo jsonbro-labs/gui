@@ -5,6 +5,28 @@ use std::io::{self, ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use tempfile::NamedTempFile;
 
+pub fn read(path: &Path) -> io::Result<Vec<u8>> {
+    fs::read(path)
+}
+
+/// Replace a file of this program, in a folder that may have to be made first. One that is
+/// `private` is for this user only.
+pub fn keep(path: &Path, text: &str, private: bool) -> io::Result<()> {
+    if let Some(folder) = path.parent() {
+        let mut builder = fs::DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        if private {
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        }
+        #[cfg(not(unix))]
+        let _ = private;
+        builder.create(folder)?;
+    }
+    // A new file is readable by this user only, as `replace` makes it.
+    replace(path, text)
+}
+
 /// Write a file, whether or not there is one already.
 pub fn write(path: &Path, text: &str) -> io::Result<()> {
     match create(path, text) {

@@ -138,6 +138,8 @@ export interface Boot {
   platform: string;
   native: boolean;
   settings: unknown;
+  /** Whether the engine runs in this page, with no program behind it. */
+  page: boolean;
   settingsFile: string | null;
   historyFile: string | null;
   writable: boolean;

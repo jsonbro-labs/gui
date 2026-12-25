@@ -113,6 +113,7 @@ function PageHead({ section }: { section: SectionId }) {
 function Kept() {
   const { history } = useHistory();
   const file = useStore((s) => s.boot?.historyFile);
+  const page = useStore((s) => s.boot?.page);
   if (!history) return null;
   const lists = [
     ["files", "Files", "The files stay where they are.", history.files.map(({ path }) => path)],
@@ -122,7 +123,7 @@ function Kept() {
   return (
     <>
       <Section title="What is kept now" intro={`${size(history.bytes)} in all.`}>
-        {lists.map(([list, name, hint, ids]) => (
+        {lists.filter(([list]) => !page || list !== "files").map(([list, name, hint, ids]) => (
           <Row key={list} label={`${name} (${ids.length})`} hint={hint}>
             <Button
               small
@@ -134,7 +135,7 @@ function Kept() {
                 set({
                   question: {
                     title: `Remove all ${name.toLowerCase()} from the history?`,
-                    text: "JSONBro for the terminal shares this history. This cannot be undone.",
+                    text: page ? "This cannot be undone." : "JSONBro for the terminal shares this history. This cannot be undone.",
                     yes: "Remove all",
                     danger: true,
                     onYes: () => void send({ command: "historyRemove", list, ids: [...ids] }),
@@ -147,10 +148,14 @@ function Kept() {
           </Row>
         ))}
       </Section>
-      {file && (
-        <p className="set-note">
-          Kept in <span className="mono">{file}</span>, on this computer only.
-        </p>
+      {page ? (
+        <p className="set-note">Kept by this browser, on this computer only. It goes when you delete the data of this website.</p>
+      ) : (
+        file && (
+          <p className="set-note">
+            Kept in <span className="mono">{file}</span>, on this computer only. JSONBro for the terminal shares it.
+          </p>
+        )
       )}
     </>
   );
@@ -218,6 +223,7 @@ function Shortcuts() {
 function Advanced() {
   const prefs = usePrefs();
   const file = useStore((s) => s.boot?.settingsFile);
+  const page = useStore((s) => s.boot?.page);
   const input = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState(false);
   const changed = Object.entries(SETTINGS).filter(([, setting]) => isChanged(setting, prefs));
@@ -307,10 +313,14 @@ function Advanced() {
           )}
         </Row>
       </Section>
-      {file && (
-        <p className="set-note">
-          Settings are kept in <span className="mono">{file}</span>.
-        </p>
+      {page ? (
+        <p className="set-note">Settings are kept by this browser. Export them to use them in another one, or in the app.</p>
+      ) : (
+        file && (
+          <p className="set-note">
+            Settings are kept in <span className="mono">{file}</span>.
+          </p>
+        )
       )}
     </>
   );

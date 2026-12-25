@@ -18,6 +18,8 @@
 </p>
 
 <p align="center">
+  <a href="https://jsonbro-labs.github.io/gui/"><strong>Use it in the browser →</strong></a>
+  &nbsp;·&nbsp;
   <a href="#getting-started"><strong>Install it →</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/jsonbro-labs/tui"><strong>Get it for the terminal →</strong></a>
@@ -91,6 +93,8 @@ A real structural comparison, not a line diff: reordered keys are not changes, a
 
 ## Getting started
 
+To try it without installing anything, open **<https://jsonbro-labs.github.io/gui/>**. [More on that](#in-the-browser) below.
+
 On **macOS and Linux**, this installs the app for you, without `sudo`:
 
 ```sh
@@ -116,6 +120,15 @@ jsonbro-gui response.json            # format, search, repair
 jsonbro-gui before.json after.json   # compare
 ```
 
+### In the browser
+
+**<https://jsonbro-labs.github.io/gui/>** is the same JSONBro as a website. There is no server behind it: the engine runs in the page, so your documents stay on your computer.
+
+- **Files** are opened through the browser, and saving downloads them. A website cannot list the files you had open, but the documents themselves are in the history.
+- **Settings and history** are kept by the browser, apart from those of the app. They go when you delete the data of the website.
+- **After a reload** nothing is open. The document you had is the first one in the history, unless you turned the history off. Of one over 128 KB only the start is there, which the settings can change.
+- **Host it yourself:** `pnpm build:page` makes the folder `ui/dist-page`, for any web server and any address.
+
 ### Docker
 
 If you would rather not install an app, run JSONBro in the background and use it in your browser:
@@ -125,7 +138,7 @@ docker run -d --name jsonbro --restart unless-stopped \
   -p 127.0.0.1:7878:7878 -v jsonbro:/data ghcr.io/jsonbro-labs/jsonbro
 ```
 
-Then open **<http://localhost:7878>**. It has everything the window has. Files are opened from your computer through the browser, and saving downloads them.
+Then open **<http://localhost:7878>**. Unlike the website, this works offline and keeps what is open when you reload. It has everything the window has. Files are opened from your computer through the browser, and saving downloads them.
 
 - **Another port:** change the first number, as in `-p 127.0.0.1:9000:7878`.
 - **Settings and history** are in the volume `jsonbro`, so they outlive the container.
@@ -259,7 +272,7 @@ Reading, repairing, formatting, searching and comparing all happen in the [JSONB
 
 ## Good to know
 
-- **Nothing leaves your machine.** The window talks to a small server inside the program, which only answers that window. In Docker it only answers its own page at `localhost`.
+- **Nothing leaves your machine.** The window talks to a small server inside the program, which only answers that window. In Docker it only answers its own page at `localhost`. The [website](#in-the-browser) has no server, and the page forbids itself to send anything elsewhere.
 - **One document per line works too.** `.ndjson` and `.jsonl` files are shown together as an array, and saved as lines again. For any other text, choose it in the bar at the bottom.
 - **What it keeps** is in `~/.local/state/jsonbro/history.json`, or under `$XDG_STATE_HOME`, and in `%LOCALAPPDATA%\jsonbro` on Windows.
 - **It has been used by hand on macOS so far.** On Linux and Windows every release is installed and started by a script, but nobody has worked with the window there yet.
@@ -285,7 +298,9 @@ pnpm tauri build                          # its packages, in target/release/bund
 cargo run --no-default-features --features web --bin jsonbro-web
 ```
 
-The Docker image runs it too. `docker build -t jsonbro .` makes the image, and `packaging/verify/docker.sh jsonbro` tests it.
+The page that needs no program is built with `rustup target add wasm32-unknown-unknown` and `pnpm build:page`. `pnpm exec vite preview ui --mode page` serves it.
+
+The Docker image runs `jsonbro-web` too. `docker build -t jsonbro .` makes the image, and `packaging/verify/docker.sh jsonbro` tests it.
 
 Checks:
 
@@ -293,6 +308,7 @@ Checks:
 cargo test --no-default-features --features web
 cargo clippy --all-targets -- -D warnings
 cargo build --no-default-features --features web && pnpm test   # the UI, in Chromium
+pnpm build:page && pnpm test:page                               # the same without a program
 ```
 
 Work goes to `develop`, and `main` is what is ready to use. How a version is released is in [docs/releasing.md](docs/releasing.md). After a change to how it looks, `python3 images/build.py` takes the pictures on this page again. What it needs is at the top of [the script](images/build.py).
@@ -306,6 +322,7 @@ Work goes to `develop`, and `main` is what is ready to use. How a version is rel
 |---|---|
 | `src/main.rs` | The window, the menu bar and the dialogs |
 | `src/server.rs`, `src/api.rs`, `src/wire.rs` | The server, its commands and its answers |
+| `src/page.rs`, `src/page_files.rs`, `ui/src/page` | What takes the place of the server in the website |
 | `src/workspace.rs` | What is open, and what every command does to it |
 | `src/document.rs`, `src/outline.rs` | Reading, and moving, folding and searching in a document |
 | `src/diff.rs`, `src/source.rs` | Comparing and applying, and the rows of the input |

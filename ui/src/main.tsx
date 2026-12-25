@@ -10,7 +10,7 @@ import { call } from "./api";
 import { isMac } from "./keys";
 import { applyDisplay, applyTheme, findTheme, startPrefs, usePrefs } from "./prefs";
 import type { Boot } from "./protocol";
-import { send, set, take, toast } from "./store";
+import { get, send, set, take, toast } from "./store";
 
 // Linux gets fonts of our own (fonts.css), because its own are wider.
 document.documentElement.dataset.platform = isMac ? "mac" : /Linux|X11/.test(navigator.platform || navigator.userAgent) ? "linux" : "other";
@@ -20,6 +20,7 @@ async function start() {
   const boot = (reply.data as Boot | undefined) ?? null;
   set({ boot });
   if (boot) startPrefs(boot.settings, boot.writable);
+  if (boot?.page) addEventListener("beforeunload", (event) => get().state?.diff.unsaved && event.preventDefault());
   // Before anything is drawn, or it would flash in other colors.
   const prefs = usePrefs.getState();
   const isDark = prefs.mode === "dark" || (prefs.mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);

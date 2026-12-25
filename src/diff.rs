@@ -1,5 +1,6 @@
 //! Comparing two documents and applying chosen changes to the first.
 
+use crate::clock::Instant;
 use crate::document::{Loaded, Reading};
 use crate::outline::Outline;
 use crate::text::{fit_start, printable, width};
@@ -11,7 +12,7 @@ use jsonbro_core::{
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// Most changes to look for when painting all of them.
 const MAX_PAINTED: usize = 1000;
