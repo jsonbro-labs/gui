@@ -100,21 +100,38 @@ test("commands by name, and recent files", async ({ app, page }) => {
   await expect(palette).toBeHidden();
 });
 
-test("a file opened right after New stays open", async ({ app, page }) => {
-  // As on a slow computer, where the file can be there before the old document is gone.
-  await page.route("**/api", async (route) => {
-    if (route.request().postDataJSON().command === "clear") await page.waitForTimeout(500);
-    await route.continue();
+test.describe("while New is still busy, as on a slow computer", () => {
+  let finish: () => void;
+  test.beforeEach(async ({ app, page }) => {
+    const finished = new Promise<void>((done) => (finish = done));
+    await page.route("**/api", async (route) => {
+      if (route.request().postDataJSON().command === "clear") await finished;
+      await route.continue();
+    });
+    await app.start([example("order.json")]);
+    await page.keyboard.press("ControlOrMeta+n");
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByRole("combobox")).toBeFocused();
   });
-  await app.start([example("order.json")]);
-  const cleared = page.waitForResponse((response) => response.request().postDataJSON()?.command === "clear");
-  await page.keyboard.press("ControlOrMeta+n");
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.keyboard.type("order.json");
-  await page.keyboard.press("Enter");
-  await cleared;
-  await expect(app.toast("Cleared")).toBeVisible();
-  await expect(app.formatted.getByText('"id": "ord_8Fh2KpQ",')).toBeVisible();
+
+  test("a file that is opened stays open", async ({ app, page }) => {
+    await page.keyboard.type("order.json");
+    await expect(page.getByRole("option")).toHaveCount(1);
+    const opened = page.waitForResponse((response) => response.request().postDataJSON()?.command === "historyOpen");
+    await page.keyboard.press("Enter");
+    await opened;
+    finish();
+    await expect(app.toast("Cleared")).toBeVisible();
+    await expect(app.formatted.getByText('"id": "ord_8Fh2KpQ",')).toBeVisible();
+  });
+
+  test("the commands keep the focus", async ({ app, page }) => {
+    await page.keyboard.type("order");
+    finish();
+    await expect(app.toast("Cleared")).toBeVisible();
+    await page.keyboard.type(".json");
+    await expect(page.getByRole("combobox")).toHaveValue("order.json");
+  });
 });
 
 test("the history is pinned, renamed, filtered and removed", async ({ app, page }) => {
