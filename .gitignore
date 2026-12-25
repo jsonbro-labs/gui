@@ -2,6 +2,8 @@ target/
 node_modules/
 # Built by `pnpm build`, and compiled into the program.
 ui/dist/
+# Built by `pnpm build:page`, for a web server.
+ui/dist-page/
 *.tsbuildinfo
 # Made by tauri-build.
 gen/

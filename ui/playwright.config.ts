@@ -4,6 +4,7 @@ import { defineConfig } from "@playwright/test";
 // `cargo build --no-default-features --features web` come first.
 export default defineConfig({
   testDir: "tests",
+  testIgnore: "page.spec.ts",
   outputDir: "../target/playwright",
   timeout: 20_000,
   expect: { timeout: 5_000 },

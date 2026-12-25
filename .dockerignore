@@ -8,4 +8,5 @@
 !pnpm-lock.yaml
 !ui
 ui/dist
+ui/dist-page
 ui/tests

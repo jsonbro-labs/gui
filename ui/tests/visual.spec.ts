@@ -117,7 +117,7 @@ test("panes hide and take all the room", async ({ app, page }) => {
   await expect(app.input).toHaveCount(0);
   await page.getByRole("button", { name: "Show the other panes" }).click();
   await expect(app.input).toBeVisible();
-  await expect.poll(() => app.settings().inspector).toBe(false);
+  await expect.poll(async () => (await app.settings()).inspector).toBe(false);
 });
 
 test("JSON inside of a string opens", async ({ app, page }) => {

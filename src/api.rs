@@ -67,6 +67,7 @@ impl App {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
+    #[cfg(not(target_family = "wasm"))]
     pub fn unsaved(&self) -> bool {
         self.workspace().unsaved()
     }
@@ -74,6 +75,12 @@ impl App {
     /// Before the program ends.
     pub fn keep_typed(&self) {
         self.workspace().keep_typed();
+    }
+
+    /// Go on counting answers from here, for a page that had an instance before this one.
+    #[cfg(target_family = "wasm")]
+    pub fn count_from(&self, seq: u64) {
+        self.workspace().count_from(seq);
     }
 
     /// Do what a command says, and tell what became of it.
@@ -287,6 +294,7 @@ impl App {
             "version": env!("CARGO_PKG_VERSION"),
             "platform": std::env::consts::OS,
             "native": self.shell.is_some(),
+            "page": cfg!(target_family = "wasm"),
             "settings": settings,
             "settingsFile": self.settings_file.as_deref().map(files::short),
             "historyFile": History::default_file().as_deref().map(files::short),
@@ -331,6 +339,7 @@ impl App {
     }
 
     /// Open the files the program was started with.
+    #[cfg(not(target_family = "wasm"))]
     pub fn open_first(&self, paths: &[PathBuf]) {
         let how = self.workspace().engine.reading();
         if let Err(error) = self.open(paths, Target::Document, how) {

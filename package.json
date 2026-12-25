@@ -7,8 +7,11 @@
   "scripts": {
     "dev": "vite ui",
     "build": "tsc -p ui && vite build ui",
+    "build:engine": "cargo rustc --lib --crate-type cdylib --profile page --locked --no-default-features --target wasm32-unknown-unknown --target-dir target/page",
+    "build:page": "pnpm build:engine && tsc -p ui && vite build ui --mode page",
     "typecheck": "tsc -p ui",
     "test": "playwright test -c ui",
+    "test:page": "playwright test -c ui/playwright.page.config.ts",
     "tauri": "tauri"
   },
   "dependencies": {

@@ -38,6 +38,12 @@ It holds one program, `jsonbro-web`, on a base without a shell, and runs as a no
 
 The checks are against websites, not against people: whoever reaches the port with another program than a browser can use it. That is why the README publishes the port at `127.0.0.1` only.
 
+### The website
+
+<https://jsonbro-labs.github.io/gui/> is not part of a release. [`page.yml`](../.github/workflows/page.yml) publishes it whenever `main` moves, which is step 3 below. It is the UI with the engine as WebAssembly, and nothing but files.
+
+GitHub Pages has to be turned on once, in the repository's settings under Pages, with "GitHub Actions" as the source. The address then belongs to this repository, and hides a page `/gui/` of the organization's website.
+
 ## What is tested
 
 Nothing is published unless all of this passes, on every architecture:

@@ -43,6 +43,7 @@ const LISTS = {
 export function Sidebar() {
   const { history } = useHistory();
   const keeps = usePrefs((p) => p.keepHistory);
+  const page = useStore((s) => s.boot?.page);
   // It follows the view, until another list is chosen there.
   const fits = useStore((s): HistoryList => (s.state?.mode === "diff" ? "comparisons" : "documents"));
   const [followed, setFollowed] = useState(fits);
@@ -92,7 +93,10 @@ export function Sidebar() {
             setTicked(null);
             setRenaming(null);
           }}
-          options={(Object.keys(LISTS) as HistoryList[]).map((key) => [key, LISTS[key].name, LISTS[key].Icon])}
+          options={(Object.keys(LISTS) as HistoryList[])
+            // A page is not told where a file is, so it cannot open one again.
+            .filter((key) => !page || key !== "files")
+            .map((key) => [key, LISTS[key].name, LISTS[key].Icon])}
         />
         <h2>{LISTS[list].name}</h2>
         <span className="spacer" />
@@ -178,7 +182,7 @@ export function Sidebar() {
               set({
                 question: {
                   title: `Remove ${count(ticked.size, one)}?`,
-                  text: list === "files" ? "They are only taken off this list. The files stay where they are." : "JSONBro for the terminal shares this history. This cannot be undone.",
+                  text: list === "files" ? "They are only taken off this list. The files stay where they are." : page ? "This cannot be undone." : "JSONBro for the terminal shares this history. This cannot be undone.",
                   yes: "Remove",
                   danger: true,
                   onYes: () => remove([...ticked]),

@@ -1,5 +1,4 @@
 import AxeBuilder from "@axe-core/playwright";
-import { writeFileSync } from "node:fs";
 import { example, expect, test } from "./app";
 
 test("settings apply at once and are still there after a restart", async ({ app, page }) => {
@@ -17,7 +16,7 @@ test("settings apply at once and are still there after a restart", async ({ app,
   await settings.getByRole("button", { name: "Increase text size" }).click();
   await expect(page.locator("body")).toHaveCSS("font-size", "14px");
   await settings.getByRole("combobox", { name: "Document font" }).selectOption({ index: 1 });
-  await expect.poll(() => app.settings().codeFont).not.toBe("");
+  await expect.poll(async () => (await app.settings()).codeFont).not.toBe("");
 
   await settings.getByRole("button", { name: "Format", exact: true }).click();
   await settings.getByRole("spinbutton", { name: "Indent" }).fill("4");
@@ -89,6 +88,8 @@ test("commands by name, and recent files", async ({ app, page }) => {
   await page.keyboard.press("Enter");
   await expect(palette).toBeHidden();
   await expect(app.tree).toBeVisible();
+  // A page cannot open a file again by itself.
+  if (app.served) return;
   await page.keyboard.press("ControlOrMeta+n");
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("order.json");
@@ -101,6 +102,7 @@ test("commands by name, and recent files", async ({ app, page }) => {
 });
 
 test.describe("while New is still busy, as on a slow computer", () => {
+  test.skip(({ served }) => !!served, "there is no server to make slow");
   let finish: () => void;
   test.beforeEach(async ({ app, page }) => {
     const finished = new Promise<void>((done) => (finish = done));
@@ -156,8 +158,11 @@ test("the history is pinned, renamed, filtered and removed", async ({ app, page 
   await history.getByRole("button", { name: "Remove 2" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
   await expect(history.getByText("No documents yet")).toBeVisible();
-  await history.getByRole("radio", { name: "Files" }).click();
-  await expect(entries).toHaveCount(2);
+  if (app.served) await expect(history.getByRole("radio", { name: "Files" })).toHaveCount(0);
+  else {
+    await history.getByRole("radio", { name: "Files" }).click();
+    await expect(entries).toHaveCount(2);
+  }
   await page.keyboard.press("ControlOrMeta+b");
   await expect(history).toBeHidden();
 });
@@ -169,12 +174,11 @@ test("nothing is written when the history is off", async ({ app, page }) => {
 });
 
 test("a settings file that is broken is left alone", async ({ app, page }) => {
-  await app.start([], {});
-  writeFileSync(app.settingsFile, "{ mine");
-  await app.restart();
+  await app.writeSettings("{ mine");
+  await app.start();
   await page.getByRole("button", { name: "Hide the history" }).click();
   await expect(app.toast(/Settings are not kept/)).toBeVisible();
-  expect(app.settings()).toEqual({});
+  expect(await app.settings()).toEqual({});
 });
 
 test("dragging the line between two panes", async ({ app, page }) => {

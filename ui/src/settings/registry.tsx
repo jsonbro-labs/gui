@@ -32,7 +32,7 @@ export const SECTIONS: Record<SectionId, { title: string; about: string; Icon: L
   format: { title: "Format", about: "How documents are read and written out.", Icon: Braces },
   visual: { title: "Visual", about: "The tree, the graph, and what is beside them.", Icon: Waypoints },
   compare: { title: "Compare", about: "What counts as a change, and how much work goes into finding them.", Icon: GitCompareArrows },
-  history: { title: "History", about: "What is kept, so that you can come back to it. JSONBro for the terminal shares it.", Icon: History },
+  history: { title: "History", about: "What is kept, so that you can come back to it.", Icon: History },
   shortcuts: { title: "Shortcuts", about: "What the keyboard does.", Icon: Keyboard },
   advanced: { title: "Backup & reset", about: "Move your settings to another computer, or go back to the defaults.", Icon: Wrench },
 };
