@@ -18,7 +18,7 @@ mod wire;
 mod workspace;
 
 use std::io;
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -58,23 +58,48 @@ impl Running {
     }
 }
 
-/// Serve the UI on the loopback address, on any free port if it is 0. Needs a runtime.
+/// Where to serve, and to whom.
+pub struct Access {
+    pub address: IpAddr,
+    /// Any free one if it is 0.
+    pub port: u16,
+    /// Whether to do without the key in the address. Only for a container, which has no
+    /// files but its own, and decides itself who gets to this port.
+    pub open: bool,
+}
+
+impl Default for Access {
+    /// For whoever started this program, on this computer.
+    fn default() -> Self {
+        Self {
+            address: Ipv4Addr::LOCALHOST.into(),
+            port: 0,
+            open: false,
+        }
+    }
+}
+
+/// Serve the UI. Needs a runtime.
 pub async fn start(
     paths: &[PathBuf],
-    port: u16,
+    access: Access,
     shell: Option<Box<dyn Shell>>,
 ) -> io::Result<Running> {
     let app = Arc::new(api::App::new(shell));
     app.open_first(paths);
-    let listener = tokio::net::TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, port)));
-    let listener = listener.await?;
+    let address = SocketAddr::from((access.address, access.port));
+    let listener = tokio::net::TcpListener::bind(address).await?;
     let port = listener.local_addr()?.port();
     let key = new_key()?;
-    let url = format!("http://127.0.0.1:{port}/?key={key}");
+    let url = match access.open {
+        true => format!("http://localhost:{port}/"),
+        false => format!("http://127.0.0.1:{port}/?key={key}"),
+    };
     let served = server::Served {
         app: Arc::clone(&app),
-        hosts: vec![format!("127.0.0.1:{port}"), format!("localhost:{port}")],
+        port,
         key,
+        open: access.open,
     };
     tokio::spawn(async move { axum::serve(listener, server::router(served)).await });
     Ok(Running { url, app })

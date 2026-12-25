@@ -1,0 +1,11 @@
+# Only what the Dockerfile copies.
+*
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!src
+!package.json
+!pnpm-lock.yaml
+!ui
+ui/dist
+ui/tests

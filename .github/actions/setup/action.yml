@@ -1,0 +1,24 @@
+name: Set up the tools
+description: Rust, Node and pnpm, with the UI's dependencies installed.
+inputs:
+  targets:
+    description: Rust targets, besides the machine's own
+    default: ''
+runs:
+  using: composite
+  steps:
+    # The oldest version in Cargo.toml, as in CI.
+    - uses: dtolnay/rust-toolchain@1.93.1
+      with:
+        targets: ${{ inputs.targets }}
+    - uses: Swatinem/rust-cache@v2
+      with:
+        # What is built on one Ubuntu does not run on an older one.
+        key: release-${{ runner.os }}
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash

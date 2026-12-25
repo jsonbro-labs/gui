@@ -58,13 +58,20 @@ export class App {
     await expect(this.page.getByRole("banner").first()).toBeVisible();
   }
   async restart(files: string[] = []) {
-    this.child?.removeAllListeners("exit");
-    this.child?.kill();
+    await this.end();
     await this.start(files);
   }
-  stop() {
-    this.child?.removeAllListeners("exit");
-    this.child?.kill();
+  /** The program writes the history when it is asked to end, so wait for that. */
+  private async end() {
+    const { child } = this;
+    child?.removeAllListeners("exit");
+    if (!child || child.exitCode !== null || child.signalCode !== null) return;
+    const ended = new Promise((done) => child.once("exit", done));
+    child.kill();
+    await ended;
+  }
+  async stop() {
+    await this.end();
     rmSync(this.folder, { recursive: true, force: true });
   }
 
@@ -102,7 +109,7 @@ export const test = base.extend<{ app: App }>({
   app: async ({ page }, use) => {
     const app = new App(page);
     await use(app);
-    app.stop();
+    await app.stop();
     expect(app.errors, "errors in the console").toEqual([]);
   },
 });

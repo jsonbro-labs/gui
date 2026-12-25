@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="#getting-started"><strong>Build it →</strong></a>
+  <a href="#getting-started"><strong>Install it →</strong></a>
   &nbsp;·&nbsp;
   <a href="https://github.com/jsonbro-labs/tui"><strong>Get it for the terminal →</strong></a>
   &nbsp;·&nbsp;
@@ -91,21 +91,46 @@ A real structural comparison, not a line diff: reordered keys are not changes, a
 
 ## Getting started
 
-There is no ready-made download yet. To build it you need [Rust](https://rustup.rs) 1.93 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io). On Linux you also need [what Tauri needs](https://tauri.app/start/prerequisites/#linux).
+On **macOS and Linux**, this installs the app for you, without `sudo`:
 
 ```sh
-git clone https://github.com/jsonbro-labs/gui
-cd gui
-pnpm install
-pnpm tauri build
+curl -fsSL https://raw.githubusercontent.com/jsonbro-labs/gui/main/install.sh | sh
 ```
 
-The app is then in `target/release/bundle`. Open files from the window, drop them on it, or give them to the program in `target/release`:
+Or take a package from the [latest release](https://github.com/jsonbro-labs/gui/releases/latest):
+
+| System | Package |
+|---|---|
+| macOS 11 or newer, Apple silicon and Intel | `.dmg` |
+| Windows 10 and 11 | `-setup.exe` |
+| Fedora, openSUSE, and RHEL, Rocky and Alma 9 or newer | `.rpm` |
+| Debian 12, Ubuntu 22.04 and newer | `.deb` |
+| Any other Linux with glibc 2.34 or newer | `.AppImage` |
+
+The app is not signed by a developer that Apple or Microsoft knows, so a package you downloaded in a browser is stopped the first time. On macOS allow it in **System Settings → Privacy & Security → Open Anyway**, on Windows with **More info → Run anyway**. The command above avoids this on macOS.
+
+Open files from the window, drop them on it, or name them in a terminal:
 
 ```sh
 jsonbro-gui response.json            # format, search, repair
 jsonbro-gui before.json after.json   # compare
 ```
+
+### Docker
+
+If you would rather not install an app, run JSONBro in the background and use it in your browser:
+
+```sh
+docker run -d --name jsonbro --restart unless-stopped \
+  -p 127.0.0.1:7878:7878 -v jsonbro:/data ghcr.io/jsonbro-labs/jsonbro
+```
+
+Then open **<http://localhost:7878>**. It has everything the window has. Files are opened from your computer through the browser, and saving downloads them.
+
+- **Another port:** change the first number, as in `-p 127.0.0.1:9000:7878`.
+- **Settings and history** are in the volume `jsonbro`, so they outlive the container.
+- **Keep the `127.0.0.1`.** There is no password. With it, only your computer reaches JSONBro.
+- **To update,** `docker pull ghcr.io/jsonbro-labs/jsonbro`, `docker rm -f jsonbro`, and run it again.
 
 The documents in these pictures are in [`examples`](examples).
 
@@ -234,20 +259,24 @@ Reading, repairing, formatting, searching and comparing all happen in the [JSONB
 
 ## Good to know
 
-- **Nothing leaves your machine.** The window talks to a small server inside the program, which only answers that window.
+- **Nothing leaves your machine.** The window talks to a small server inside the program, which only answers that window. In Docker it only answers its own page at `localhost`.
 - **One document per line works too.** `.ndjson` and `.jsonl` files are shown together as an array, and saved as lines again. For any other text, choose it in the bar at the bottom.
 - **What it keeps** is in `~/.local/state/jsonbro/history.json`, or under `$XDG_STATE_HOME`, and in `%LOCALAPPDATA%\jsonbro` on Windows.
-- **It has been used on macOS so far.** The tests also run on Linux and Windows, but nobody has tried the window there yet.
+- **It has been used by hand on macOS so far.** On Linux and Windows every release is installed and started by a script, but nobody has worked with the window there yet.
 - Found a bug or want something? [Open an issue](https://github.com/jsonbro-labs/gui/issues), with a sample if you can, and without any private data.
 
 ---
 
 ## Working on it
 
+You need [Rust](https://rustup.rs) 1.93 or newer, [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io), and on Linux [what Tauri needs](https://tauri.app/start/prerequisites/#linux).
+
 ```sh
+git clone https://github.com/jsonbro-labs/gui && cd gui
 pnpm install
 pnpm build                                # the UI, which is compiled into the program
 cargo run -- examples/needs-repair.json   # the app
+pnpm tauri build                          # its packages, in target/release/bundle
 ```
 
 `jsonbro-web` is the same program for a browser, for working on the UI and for its tests:
@@ -255,6 +284,8 @@ cargo run -- examples/needs-repair.json   # the app
 ```sh
 cargo run --no-default-features --features web --bin jsonbro-web
 ```
+
+The Docker image runs it too. `docker build -t jsonbro .` makes the image, and `packaging/verify/docker.sh jsonbro` tests it.
 
 Checks:
 
@@ -264,7 +295,7 @@ cargo clippy --all-targets -- -D warnings
 cargo build --no-default-features --features web && pnpm test   # the UI, in Chromium
 ```
 
-Work goes to `develop`, and `main` is what is ready to use. After a change to how it looks, `python3 images/build.py` takes the pictures on this page again. What it needs is at the top of [the script](images/build.py).
+Work goes to `develop`, and `main` is what is ready to use. How a version is released is in [docs/releasing.md](docs/releasing.md). After a change to how it looks, `python3 images/build.py` takes the pictures on this page again. What it needs is at the top of [the script](images/build.py).
 
 <details>
 <summary><strong>Where things are</strong></summary>
@@ -282,6 +313,7 @@ Work goes to `develop`, and `main` is what is ready to use. After a change to ho
 | `ui/src/actions.ts` | Every command, with its shortcut |
 | `ui/src/views`, `ui/src/shell` | Format, Visual and Diff, and the bars around them |
 | `ui/src/settings`, `ui/src/themes` | Settings and themes |
+| `packaging`, `Dockerfile` | The packages, and how they are tested |
 | `ui/src/ds` | Buttons, menus, dialogs and lists, which know nothing of the app |
 
 </details>

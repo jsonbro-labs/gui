@@ -5,7 +5,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use jsonbro_gui::{Running, Shell};
+use jsonbro_gui::{Access, Running, Shell};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use tauri::{AppHandle, DragDropEvent, Manager, RunEvent, WebviewUrl, WebviewWindow};
@@ -85,7 +85,7 @@ fn launch(handle: &AppHandle) {
         handle: handle.clone(),
         clipboard: Mutex::new(None),
     };
-    let started = jsonbro_gui::start(&paths, 0, Some(Box::new(shell)));
+    let started = jsonbro_gui::start(&paths, Access::default(), Some(Box::new(shell)));
     let opened = tauri::async_runtime::block_on(started)
         .map_err(|error| format!("Its server does not start: {error}"))
         .and_then(|running| {
